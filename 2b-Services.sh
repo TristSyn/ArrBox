@@ -1,3 +1,4 @@
+ARCH=$(uname -m)
 
 cat << EOF | tee /etc/systemd/system/radarr.service > /dev/null
 [Unit]
@@ -142,16 +143,26 @@ TimeoutStopSec=30
 WantedBy=multi-user.target
 EOF
 
+case "$ARCH" in
+	x86_64)
 
+		sudo systemctl -q daemon-reload
 
-sudo systemctl -q daemon-reload
+		sudo systemctl enable --now -q radarr
+		sudo systemctl enable --now -q sonarr
+		sudo systemctl enable --now -q lidarr
+		sudo systemctl enable --now -q whisparr
+		sudo systemctl enable --now -q prowlarr
+		#sudo systemctl enable --now -q flaresolverr
+		sudo systemctl enable --now -q byparr
 
-sudo systemctl enable --now -q radarr
-sudo systemctl enable --now -q sonarr
-sudo systemctl enable --now -q lidarr
-sudo systemctl enable --now -q whisparr
-sudo systemctl enable --now -q prowlarr
-#sudo systemctl enable --now -q flaresolverr
-sudo systemctl enable --now -q byparr
+		sleep 5
 
-sleep 5
+		;;
+	aarch64)
+		./4-PROOTDISTRO-start.sh
+		;;
+	*)
+		;;
+esac
+

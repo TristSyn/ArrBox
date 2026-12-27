@@ -41,8 +41,7 @@ esac
 
 # Setup Radarr host
   
-  
-curl -X PUT "http://localhost:7878/api/v3/config/host" \
+  curl -X PUT "http://localhost:7878/api/v3/config/host" \
      -H "X-Api-Key: ${radarrKey}" \
      -H "Content-Type: application/json" \
      -d '{
@@ -54,23 +53,28 @@ curl -X PUT "http://localhost:7878/api/v3/config/host" \
 	"launchBrowser": true,
 	"authenticationMethod": "forms",
 	"authenticationRequired": "enabled",
-	"AllowedHosts":"",
+	"allowedHosts":"",
 	"analyticsEnabled": true,
 	"username": "'"${ARR_USER}"'",
 	"password": "'"${ARR_PASS}"'",
 	"passwordConfirmation": "'"${ARR_PASS}"'", 
+	
+	"oidcAuthority":"",
+	"oidcClientId":"",
+	"oidcClientSecret":"",
+	"oidcUserIdentifier":"",
+	"oidcScopes":"openid profile email",
+	
+    "logLevel": "debug",
 	"logSizeLimit": 1,   
+    "consoleLogLevel": "",
 	"branch": "master",
 	"apiKey": "'"${radarrKey}"'",
+    "sslCertPath": "",
+	"sslKeyPath":"",
+    "sslCertPassword": "",
 	"urlBase": "",
 	"instanceName": "Radarr",
-	
-
-    "logLevel": "debug",
-    "consoleLogLevel": "",
-
-    "sslCertPath": "",
-    "sslCertPassword": "",
 
     "updateScriptPath": "",
 	"backupInterval": 7,

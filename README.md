@@ -16,6 +16,25 @@ The scripts are meant to be run in order:
 | `3-Configure.sh` | Configures the apps through their APIs (web UI credentials default to `arr`/`arr`, override with `ARR_USER`/`ARR_PASS`) |
 | `4-PROOTDISTRO-start.sh` | Starts the apps manually where systemd isn't available (e.g. proot) |
 
+## General use (x86_64)
+
+On x86_64 Linux with systemd, clone the repo and run the scripts in order as root:
+
+```bash
+git clone https://github.com/TristSyn/ArrBox /root/ArrBox
+cd /root/ArrBox
+sudo bash 1-InstallArrs.sh
+sudo bash 1a-InstallQbittorrent.sh
+sudo bash 1b-InstallJellys.sh
+sudo bash 2a-Perms.sh
+sudo bash 2b-Services.sh
+sudo bash 3-Configure.sh
+```
+
+This installs the apps under `/opt`, creates the systemd services and data directories under `/var/lib`, configures the apps (the *arr web UI login defaults to `arr`/`arr`; export `ARR_USER`/`ARR_PASS` before running `3-Configure.sh` to override), and uses `/mnt/media/{Movies,Shows,Music}` as the *arr root folders. `4-PROOTDISTRO-start.sh` is not needed when systemd is available.
+
+Afterwards, open qBittorrent on port 8080, set the admin password and bypass auth on localhost, and set the download paths as noted by `1a-InstallQbittorrent.sh`.
+
 ## Running on Android (arm64)
 
 The arm64 scripts are intended to run inside a Debian `proot-distro` on Android. Rough steps:

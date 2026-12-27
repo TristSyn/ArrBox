@@ -1,3 +1,4 @@
+ARCH=$(uname -m)
 
 #add-apt-repository ppa:qbittorrent-team/qbittorrent-stable -y
 apt update
@@ -21,13 +22,21 @@ Restart=on-failure
 WantedBy=multi-user.target
 EOF
 
-sudo systemctl -q daemon-reload
+case "$ARCH" in
+	x86_64)
 
-sudo systemctl enable --now -q qbittorrent
-
-sleep 5
-
-sudo journalctl -u qbittorrent | grep "password"
+		sudo systemctl -q daemon-reload
+		sudo systemctl enable --now -q qbittorrent
+		sleep 5
+		sudo journalctl -u qbittorrent | grep "password"
+		;;
+	aarch64)
+		/usr/bin/qbittorrent-nox &
+		;;
+	*)
+		exit 1
+		;;
+esac
 
 
 echo "Open qbittorrent on 8080, set admin password and bypass auth on localhost"
