@@ -91,6 +91,23 @@ Restart=on-failure
 WantedBy=multi-user.target
 EOF
 
+cat << EOF | sudo tee /etc/systemd/system/qbittorrent.service > /dev/null
+[Unit]
+Description=qBittorrent Command Line Client
+After=network.target network-online.target
+Requires=network-online.target
+
+[Service]
+Type=simple
+User=docker
+Group=nas_shares
+ExecStart=/usr/bin/qbittorrent-nox
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
 #cat <<EOF >/etc/systemd/system/flaresolverr.service
 #[Unit]
 #Description=FlareSolverr
@@ -153,10 +170,13 @@ case "$ARCH" in
 		sudo systemctl enable --now -q lidarr
 		sudo systemctl enable --now -q whisparr
 		sudo systemctl enable --now -q prowlarr
+		sudo systemctl enable --now -q qbittorrent
 		#sudo systemctl enable --now -q flaresolverr
 		sudo systemctl enable --now -q byparr
 
 		sleep 5
+		
+		sudo journalctl -u qbittorrent | grep "password"
 
 		;;
 	aarch64)
@@ -165,4 +185,7 @@ case "$ARCH" in
 	*)
 		;;
 esac
+
+echo "Open qbittorrent on 8080, set admin password and bypass auth on localhost"
+echo "Settings > Downloads > Default Save path: /mnt/media/Downloads and keep incomplete torrents in: /mnt/media/Downloads/temp"
 

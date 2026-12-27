@@ -1,17 +1,18 @@
 ARCH=$(uname -m)
 
 # Install seer
-apt install git -y
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+
 #Maybe arm64 needs 20
 #curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-apt install nodejs -y
-apt install npm -y
-npm install -g pnpm
+
 
 sudo mkdir -p /opt/seerr && cd /opt/seerr
 git clone https://github.com/seerr-team/seerr.git .
 git checkout main
+
+#this upgrade is untested and hopes to avoid the prompt during the build
+npx next upgrade
 
 
 
@@ -58,31 +59,4 @@ bash install-debuntu.sh
 #sudo chown -R root:root /etc/jellyfin
 #sudo chown -R root:root /opt/var/jellyfin
 
-   
   
-  
-curl --url 'http://localhost:8096/Startup/Configuration' \
-  -H 'Content-Type: application/json' \
-  --data-raw '{"ServerName":"localhost","UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}' \
-  --insecure
-  
-  
-curl --url 'http://localhost:8096/Startup/User'
-curl --url 'http://localhost:8096/Startup/User' \
-  -H 'Content-Type: application/json' \
-  --data-raw '{"Name":"jellyfin","Password":"jellyfin"}' \
-  --insecure
-  
-curl --url 'http://localhost:8096/Startup/Configuration' \
-  -H 'Content-Type: application/json' \
-  --data-raw '{"ServerName":"localhost","UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}' \
-  --insecure
-  
-curl -X POST "http://localhost:8096/Startup/RemoteAccess" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "EnableRemoteAccess": true,
-    "EnableAutomaticPortMapping": false
-  }'
-
-curl -X POST "http://localhost:8096/Startup/Complete"

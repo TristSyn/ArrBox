@@ -1,10 +1,18 @@
 ARCH=$(uname -m)
 
 apt update -qq && apt upgrade -qq -y
-apt install adduser sudo curl git sqlite3  wget chromium xvfb -y
+apt install adduser sudo curl git sqlite3 wget chromium xvfb git -y
+apt install nodejs npm -y
 
+npm install -g pnpm
+pnpm self-update
+#pnpm add -g @pnpm/exe 
+ 
 #used by byparr
-curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+#env UV_INSTALL_DIR=/usr/local/bin
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+
 
 case "$ARCH" in
 	x86_64)
@@ -60,10 +68,10 @@ tar -xvzf "whisparr.$ARCH.tar.gz" -C /opt/
 rm *.gz
 
 #install byparr (with uv)
-sudo mkdir -p /opt/Byparr && cd /opt/Byparr
+mkdir -p /opt/Byparr && cd /opt/Byparr
 
 git clone https://github.com/ThePhaseless/Byparr .
-git checkout main
+#git checkout main
 
 #keep the uv-managed Python inside /opt/Byparr so the docker user can run it
 export UV_PYTHON_INSTALL_DIR=/opt/Byparr/.python
@@ -77,19 +85,28 @@ case "$ARCH" in
 		#invisible-core no longer publishes an arm64 engine; use the arm64 engine
 		#from https://github.com/ThePhaseless/firefox_antidetect_patch/releases/tag/firefox-73-arm64
 		#(same engine/env setup as Byparr's Docker image)
-		sudo mkdir -p /opt/invisible/engine/firefox-73_159.0_20261209161758
-		sudo curl -fsSL -o /opt/invisible/seal.json \
-			https://github.com/ThePhaseless/firefox_antidetect_patch/releases/download/firefox-73-arm64/seal.json
-		curl -fsSL -o /tmp/engine.tar.gz \
-			https://github.com/ThePhaseless/firefox_antidetect_patch/releases/download/firefox-73-arm64/firefox-159.0-stealth-linux-arm64.tar.gz
-		echo "4b5ba77749977fe18fb0214fd1e9ea1adcca192f95440bab96cfcc3d4f51ae8c  /opt/invisible/seal.json" | sha256sum -c - || exit 1
-		echo "605b760b0e5bb85ad872059456b23548bde041b366e70cef3154690e9f405f66  /tmp/engine.tar.gz" | sha256sum -c - || exit 1
-		sudo tar xzf /tmp/engine.tar.gz --no-same-owner -C /opt/invisible/engine/firefox-73_159.0_20261209161758
-		rm /tmp/engine.tar.gz
+		
+		
+		# original suggestions
 		export INVISIBLE_SEAL_FILE=/opt/invisible/seal.json
 		export INVISIBLE_PLAYWRIGHT_ENGINE_DIR=/opt/invisible/engine
+		export INVISIBLE_PLAYWRIGHT_CACHE_DIR=/opt/invisible/cache
 
-		uv run playwright install-deps firefox
-		uv run python -m invisible_playwright fetch
+		mkdir -p /opt/invisible/engine/firefox-73_159.0_20261209161758
+		curl -fsSL -o "$INVISIBLE_SEAL_FILE" https://github.com/ThePhaseless/firefox_antidetect_patch/releases/download/firefox-73-arm64/seal.json
+		curl -fsSL -o /tmp/engine.tar.gz https://github.com/ThePhaseless/firefox_antidetect_patch/releases/download/firefox-73-arm64/firefox-159.0-stealth-linux-arm64.tar.gz
+
+		echo "4b5ba77749977fe18fb0214fd1e9ea1adcca192f95440bab96cfcc3d4f51ae8c  $INVISIBLE_SEAL_FILE" | sha256sum -c -
+		echo "605b760b0e5bb85ad872059456b23548bde041b366e70cef3154690e9f405f66  /tmp/engine.tar.gz" | sha256sum -c -
+
+		tar xzf /tmp/engine.tar.gz --no-same-owner -C /opt/invisible/engine/firefox-73_159.0_20261209161758
+		rm /tmp/engine.tar.gz
+		
+		
+		uv run playwright install-deps firefox      # Firefox system libs (needed before fetch launches the engine)
+		uv run python -m invisible_playwright fetch   # should adopt the tree, not download
+		uv run python -m invisible_playwright version
+
+		
 		;;
 esac

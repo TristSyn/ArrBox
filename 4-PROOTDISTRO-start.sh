@@ -16,8 +16,8 @@ fi
 /usr/local/bin/uv run /opt/Byparr/main.py &
 
 
-/usr/bin/qbittorrent-nox
-
+/usr/bin/qbittorrent-nox &
 
 pnpm --dir /opt/seerr start &
+
 jellyfin --nonetchange --cachedir /opt/var/jellyfin --webdir /usr/share/jellyfin/web &

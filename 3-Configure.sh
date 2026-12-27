@@ -11,6 +11,46 @@ whisparrKey=$(grep -oPm1 "(?<=<ApiKey>)[^<]+" /var/lib/whisparr/config.xml)
 
 ARCH=$(uname -m)
 
+#wait for seerr
+until curl -sf http://localhost:5055/api/v1/settings/public > /dev/null; do
+  sleep 2
+done
+
+curl -sf -X POST "http://localhost:5055/api/v1/settings/jellyfin/sync" \
+  -H "X-Api-Key: ${SEERR_API_KEY}"
+
+
+#configure jellyfin
+  
+  
+curl --url 'http://localhost:8096/Startup/Configuration' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{"ServerName":"localhost","UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}' \
+  --insecure
+  
+  
+curl --url 'http://localhost:8096/Startup/User'
+curl --url 'http://localhost:8096/Startup/User' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{"Name":"jellyfin","Password":"jellyfin"}' \
+  --insecure
+  
+curl --url 'http://localhost:8096/Startup/Configuration' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{"ServerName":"localhost","UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}' \
+  --insecure
+  
+curl -X POST "http://localhost:8096/Startup/RemoteAccess" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "EnableRemoteAccess": true,
+    "EnableAutomaticPortMapping": false
+  }'
+
+curl -X POST "http://localhost:8096/Startup/Complete"
+
+
+
 case "$ARCH" in
 	x86_64)
 		ARCH="x64"
